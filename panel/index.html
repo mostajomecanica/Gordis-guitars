@@ -45,10 +45,16 @@
       <h1>Productos</h1>
       <p class="suave" data-resumen></p>
     </div>
-    <button class="btn" data-nuevo>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      Agregar producto
-    </button>
+    <div class="botones-top">
+      <button class="btn fantasma" data-ir-dolar>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2c0 4.6 9 2.3 9 7 0 2-2 3.3-4.5 3.3s-4.5-1.2-4.5-3"/></svg>
+        Dólar <span class="dolar-actual" data-dolar-chip></span>
+      </button>
+      <button class="btn" data-nuevo>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Agregar producto
+      </button>
+    </div>
   </div>
   <div class="aviso" data-aviso-ejemplo hidden>
     <p>Todavía no cargaste productos, así que la tienda muestra los <b>92 productos de prueba</b>.</p>
@@ -61,6 +67,31 @@
     <button class="btn chico fantasma peligro" data-borrar-sel disabled>Borrar seleccionados (<span data-n>0</span>)</button>
   </div>
   <ul class="lista" data-lista></ul>
+</main>
+
+<!-- ============ DÓLAR ============ -->
+<main class="wrap" data-vista="dolar" hidden>
+  <form class="caja" data-form-dolar novalidate>
+    <div class="encabezado">
+      <h1>Dólar del día</h1>
+      <button class="btn chico fantasma" type="button" data-volver>Volver</button>
+    </div>
+    <p class="suave">Con este valor la tienda pasa los precios de pesos a dólares y al revés. Actualizalo cuando cambie.</p>
+    <label>¿Cuántos pesos vale 1 dólar?
+      <input name="dolar" type="text" inputmode="decimal" placeholder="Ej: 1250" required>
+    </label>
+    <label>Cuando alguien entra a la tienda, ve los precios:
+      <select name="mostrar">
+        <option value="original">Cada producto en la moneda en que lo publiqué</option>
+        <option value="ARS">Todo en pesos</option>
+        <option value="USD">Todo en dólares</option>
+      </select>
+    </label>
+    <p class="suave chico-txt">Igual, cada persona puede cambiar entre Pesos y Dólares con los botones de la tienda.</p>
+    <p class="suave chico-txt" data-dolar-fecha></p>
+    <button class="btn grande" type="submit">Guardar</button>
+    <p class="error" data-error-dolar role="alert"></p>
+  </form>
 </main>
 
 <!-- ============ FORMULARIO ============ -->
@@ -98,7 +129,7 @@
       <label>Categoría
         <select name="categoria">
           <option>Guitarras</option><option>Bajos</option><option>Amplificadores</option><option>Pedales y efectos</option>
-          <option>Accesorios</option><option>Micrófonos</option><option>Audio y estudio</option>
+          <option>Accesorios</option><option>Micrófonos</option><option>Audio y estudio</option><option>Otros</option>
         </select>
       </label>
     </div>
@@ -112,9 +143,17 @@
         <input name="stock" type="number" min="0" max="999" step="1" inputmode="numeric" value="1">
       </label>
     </div>
-    <label>Precio en pesos
-      <input name="precio" type="text" inputmode="numeric" placeholder="Ej: 850000">
-    </label>
+    <div class="dos precio-fila">
+      <label>Precio
+        <input name="precio" type="text" inputmode="numeric" placeholder="Ej: 850000">
+      </label>
+      <label>Moneda
+        <select name="moneda">
+          <option value="ARS">Pesos</option>
+          <option value="USD">Dólares</option>
+        </select>
+      </label>
+    </div>
     <label class="check"><input type="checkbox" name="consultar"> Precio a consultar (no mostrar precio)</label>
     <label>Descripción (opcional)
       <textarea name="descripcion" maxlength="600" rows="3" placeholder="Ej: Muy buen estado, trastes al 90%, con estuche."></textarea>

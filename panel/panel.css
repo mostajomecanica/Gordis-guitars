@@ -49,6 +49,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--fuego); out
 .aviso { background: #20150a; border: 1px solid #5a3410; border-radius: 12px; padding: 12px 14px; margin: 8px 0 16px; color: #ffd9b0; }
 
 .aviso p { margin: 0 0 10px; }
+.botones-top { display: flex; gap: 10px; flex-wrap: wrap; }
+.dolar-actual { font: italic 800 15px "Exo 2", sans-serif; color: var(--chispa); }
+.precio-fila { grid-template-columns: 1.4fr 1fr; }
 .buscar { margin: 8px 0 12px; border-radius: 999px; }
 .acciones { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .item { grid-template-columns: auto 72px 1fr auto; }
@@ -83,6 +86,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--fuego); out
   .foto-campo { grid-template-columns: 1fr; }
   .foto-previa { max-width: 240px; width: 100%; margin: 0 auto; }
   .encabezado .btn[data-nuevo] { width: 100%; }
+  .botones-top { width: 100%; }
+  .botones-top .btn { flex: 1 1 100%; }
+  .precio-fila { grid-template-columns: 1.3fr 1fr; }
   .item { grid-template-columns: auto 64px 1fr; }
   .item .mini { width: 64px; height: 64px; }
   .item .acc { grid-column: 3; }

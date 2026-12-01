@@ -10,7 +10,8 @@
 
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function precioTxt(n) { return n == null ? "Consultar" : "$ " + Number(n).toLocaleString("es-AR"); }
+  function precioTxt(n, moneda) { return n == null ? "Consultar" : (moneda === "USD" ? "US$ " : "$ ") + Number(n).toLocaleString("es-AR"); }
+  var config = { dolar: null, mostrar: "original", actualizado: null };
   function nuevoId() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   function toast(t) {
@@ -72,11 +73,44 @@
   });
 
   function cargar() {
-    return api("/api/productos", { method: "POST" }).then(function (d) {
-      productos = d.productos || [];
-      vista("lista"); pintarLista();
+    return Promise.all([
+      api("/api/productos", { method: "POST" }),
+      api("/api/config").catch(function () { return {}; })
+    ]).then(function (r) {
+      productos = r[0].productos || [];
+      config = { dolar: r[1].dolar || null, mostrar: r[1].mostrar || "original", actualizado: r[1].actualizado || null };
+      vista("lista"); pintarLista(); pintarDolarChip();
     });
   }
+
+  // ---------- dólar ----------
+  function pintarDolarChip() {
+    $("[data-dolar-chip]").textContent = config.dolar ? "$ " + Number(config.dolar).toLocaleString("es-AR") : "(sin cargar)";
+  }
+  var formDolar = $("[data-form-dolar]");
+  $("[data-ir-dolar]").addEventListener("click", function () {
+    formDolar.dolar.value = config.dolar ? String(config.dolar).replace(".", ",") : "";
+    formDolar.mostrar.value = config.mostrar;
+    $("[data-error-dolar]").textContent = "";
+    $("[data-dolar-fecha]").textContent = config.actualizado
+      ? "Última actualización: " + new Date(config.actualizado).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })
+      : "Todavía no cargaste el valor del dólar. Mientras tanto la tienda no muestra los botones Pesos / Dólares.";
+    vista("dolar");
+  });
+  $("[data-volver]").addEventListener("click", function () { vista("lista"); });
+  formDolar.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = $("[data-error-dolar]"); err.textContent = "";
+    // Acepta "1250", "1.250", "1250,50" o "1.250,50"
+    var crudo = formDolar.dolar.value.trim().replace(/\s|\$/g, "");
+    var valor = Number(crudo.replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+    if (!(valor > 0)) { err.textContent = "Poné cuántos pesos vale 1 dólar (por ejemplo 1250)."; formDolar.dolar.focus(); return; }
+    var btn = formDolar.querySelector("[type=submit]"); btn.disabled = true; btn.textContent = "Guardando…";
+    api("/api/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dolar: valor, mostrar: formDolar.mostrar.value }) })
+      .then(function (d) { config = d; pintarDolarChip(); toast("Dólar guardado: $ " + Number(d.dolar).toLocaleString("es-AR")); vista("lista"); })
+      .catch(function (x) { err.textContent = x.message; })
+      .finally(function () { btn.disabled = false; btn.textContent = "Guardar"; });
+  });
 
   // ---------- lista ----------
   function pintarLista() {
@@ -97,7 +131,7 @@
         '<div class="mini">' + mini + "</div>" +
         "<div><b>" + esc(p.nombre) + '</b><div class="datos">' + esc(p.estado) + " · " + esc(p.categoria) +
         (p.stock > 0 ? " · stock " + p.stock : ' · <span class="sin-stock">sin stock (oculto)</span>') + "</div>" +
-        '<div class="precio">' + precioTxt(p.precio) + "</div></div>" +
+        '<div class="precio">' + precioTxt(p.precio, p.moneda) + "</div></div>" +
         '<div class="acc"><button class="btn chico fantasma" data-editar="' + esc(p.id) + '">Editar</button></div>' +
         "</li>";
     }).join("") : (productos.length ? '<li class="vacia">No hay productos con esa búsqueda.</li>' : "");
@@ -145,7 +179,7 @@
     var nueva = ejemplo.map(function (p, i) {
       return {
         id: "ej" + i, nombre: p.nombre, marca: p.marca, categoria: p.categoria, estado: p.estado,
-        precio: p.precio == null ? null : p.precio, stock: p.stock || 1, descripcion: "",
+        precio: p.precio == null ? null : p.precio, moneda: "ARS", stock: p.stock || 1, descripcion: "",
         foto: p.foto ? "/" + String(p.foto).replace(/^\/+/, "") : ""
       };
     });
@@ -168,10 +202,12 @@
       form.stock.value = p.stock; form.descripcion.value = p.descripcion || "";
       form.consultar.checked = p.precio == null;
       form.precio.value = p.precio == null ? "" : p.precio;
+      form.moneda.value = p.moneda === "USD" ? "USD" : "ARS";
     } else {
       form.stock.value = 1;
+      form.moneda.value = "ARS";
     }
-    form.precio.disabled = form.consultar.checked;
+    form.precio.disabled = form.moneda.disabled = form.consultar.checked;
     mostrarPrevia(p && p.foto ? p.foto : null);
     vista("form");
   }
@@ -180,7 +216,7 @@
   }
   $("[data-nuevo]").addEventListener("click", function () { abrirForm(null); });
   $("[data-cancelar]").addEventListener("click", function () { vista("lista"); });
-  form.consultar.addEventListener("change", function () { form.precio.disabled = this.checked; });
+  form.consultar.addEventListener("change", function () { form.precio.disabled = form.moneda.disabled = this.checked; });
 
   // Achica la foto a 1600 px como máximo y la pasa a JPG (sube rápido aunque haya poca señal)
   function achicar(archivo) {
@@ -229,6 +265,7 @@
         id: editando ? editando.id : nuevoId(),
         nombre: nombre, marca: form.marca.value.trim(), categoria: form.categoria.value, estado: form.estado.value,
         precio: form.consultar.checked ? null : Number(precioCrudo),
+        moneda: form.moneda.value === "USD" ? "USD" : "ARS",
         stock: Math.max(0, parseInt(form.stock.value, 10) || 0),
         descripcion: form.descripcion.value.trim(), foto: url
       };
