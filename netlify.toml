@@ -1,0 +1,11 @@
+# Configuración para Netlify (no hace falta tocarla)
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# El panel no tiene que aparecer en Google
+[[headers]]
+  for = "/panel/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

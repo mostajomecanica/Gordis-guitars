@@ -1,4 +1,4 @@
-/* GORDIS GUITARS · funciones comunes (no hace falta tocar este archivo) */
+/* BACK TO THE GUITARS · funciones comunes (no hace falta tocar este archivo) */
 (function () {
   var C = window.GORDIS || {};
 
@@ -7,6 +7,12 @@
   }
   function linkInstagram() { return "https://www.instagram.com/" + (C.instagram || "") + "/"; }
   window.linkWhatsapp = linkWhatsapp;
+
+  // 5492212046717 -> +54 9 221 204-6717 (celulares de Argentina; otros números quedan como están)
+  function telefonoLindo(n) {
+    var m = String(n).match(/^549(\d{3})(\d{3})(\d{4})$/);
+    return m ? "+54 9 " + m[1] + " " + m[2] + "-" + m[3] : "+" + n;
+  }
 
   // Precio en formato argentino: $ 1.234.567
   window.formatoPrecio = function (n) {
@@ -31,11 +37,25 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   window.esc = esc;
 
+  // Productos: primero los que carga Lucas en el panel (/api/productos).
+  // Si todavía no cargó ninguno (o se mira la web sin internet), se muestran los de ejemplo.
+  window.cargarProductos = function () {
+    if (window.__prods) return window.__prods;
+    var ejemplo = (window.PRODUCTOS || []).map(function (p, i) { var c = Object.assign({}, p); c.id = c.id || ("ej-" + i); return c; });
+    var ctl = ("AbortController" in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    window.__prods = fetch("/api/productos", { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { clearTimeout(t); return (d && d.configurado && Array.isArray(d.productos)) ? d.productos : ejemplo; })
+      .catch(function () { clearTimeout(t); return ejemplo; });
+    return window.__prods;
+  };
+
   // Tarjeta de producto (se usa en la portada y en la tienda)
   window.tarjetaProducto = function (p, i, conBoton) {
     var img = p.foto ? '<img loading="lazy" src="' + esc(p.foto) + '" alt="' + esc(p.nombre) + '">' : dibujoProducto(p.categoria);
     var boton = conBoton
-      ? '<button class="btn-add" data-add="' + i + '" aria-label="Agregar al carrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>'
+      ? '<button class="btn-add" data-add="' + esc(i) + '" aria-label="Agregar al carrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>'
       : '<a class="btn-add" href="tienda.html" aria-label="Ver en la tienda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
     return '<article class="prod">' +
       '<div class="prod-img">' + img + '<span class="prod-tag ' + esc((p.estado || "").toLowerCase()) + '">' + esc(p.estado || "") + "</span></div>" +
@@ -50,8 +70,10 @@
       a.target = "_blank"; a.rel = "noopener";
     });
     document.querySelectorAll("[data-ig]").forEach(function (a) { a.href = linkInstagram(); a.target = "_blank"; a.rel = "noopener"; });
-    document.querySelectorAll("[data-wa-texto]").forEach(function (e) { e.textContent = "+" + (C.whatsapp || ""); });
+    document.querySelectorAll("[data-wa-texto]").forEach(function (e) { e.textContent = telefonoLindo(C.whatsapp || ""); });
     document.querySelectorAll("[data-ig-texto]").forEach(function (e) { e.textContent = "@" + (C.instagram || ""); });
+    document.querySelectorAll("[data-mail]").forEach(function (a) { a.href = "mailto:" + (C.email || ""); });
+    document.querySelectorAll("[data-mail-texto]").forEach(function (e) { e.textContent = C.email || ""; });
     document.querySelectorAll("[data-zona]").forEach(function (e) { e.textContent = C.zona || ""; });
     document.querySelectorAll("[data-horario]").forEach(function (e) { e.textContent = C.horario || ""; });
     document.querySelectorAll("[data-anio]").forEach(function (e) { e.textContent = new Date().getFullYear(); });
@@ -71,12 +93,15 @@
 
     // Productos destacados en la portada
     var dest = document.querySelector("[data-destacados]");
-    if (dest && window.PRODUCTOS) {
-      var orden = ["Guitarras", "Amplificadores", "Pedales y efectos", "Bajos"];
-      var elegidos = window.PRODUCTOS.filter(function (p) { return p.foto && orden.indexOf(p.categoria) > -1; })
-        .sort(function (a, b) { return (b.estado === "Vintage") - (a.estado === "Vintage") || orden.indexOf(a.categoria) - orden.indexOf(b.categoria); })
-        .slice(0, 8);
-      dest.innerHTML = elegidos.map(function (p, i) { return tarjetaProducto(p, i, false); }).join("");
+    if (dest) {
+      cargarProductos().then(function (L) {
+        var orden = ["Guitarras", "Amplificadores", "Pedales y efectos", "Bajos"];
+        var pos = function (p) { var i = orden.indexOf(p.categoria); return i < 0 ? 99 : i; };
+        var elegidos = L.filter(function (p) { return p.foto; })
+          .sort(function (a, b) { return (b.estado === "Vintage") - (a.estado === "Vintage") || pos(a) - pos(b); })
+          .slice(0, 8);
+        dest.innerHTML = elegidos.map(function (p) { return tarjetaProducto(p, p.id, false); }).join("");
+      });
     }
 
     // Galería: fotos/galeria/foto-1.jpg, foto-2.jpg, ...
@@ -89,7 +114,7 @@
         item.innerHTML = '<div class="reservado"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><b>Foto ' + i + '</b>fotos/galeria/foto-' + i + '.jpg</div></div>';
         (function (item, src) {
           var img = new Image();
-          img.alt = "Gordis Guitars";
+          img.alt = "Lucas Vigo tocando la guitarra, foto " + src.replace(/\D+/g, "");
           img.onload = function () { item.innerHTML = ""; item.appendChild(img); item.dataset.src = src; };
           img.src = src;
         })(item, "fotos/galeria/foto-" + i + ".jpg");

@@ -3,23 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f0d0b">
+  <meta name="theme-color" content="#0a0c14">
   <script>document.documentElement.classList.add("js")</script>
-  <title>Tienda · Gordis Guitars</title>
-  <meta name="description" content="Tienda online de Gordis Guitars: guitarras, bajos, amplificadores, pedales y accesorios. Outlet, vintage y usados.">
+  <title>Tienda · Back To The Guitars</title>
+  <meta name="description" content="Tienda online de Back To The Guitars: guitarras, bajos, amplificadores, pedales y accesorios. Outlet, vintage y usados.">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,900&family=Exo+2:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="fuego" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/><stop offset=".32" stop-color="#ffc629"/><stop offset=".62" stop-color="#ff7a1a"/><stop offset="1" stop-color="#e3262b"/>
+    </linearGradient>
+    <linearGradient id="estela" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="470" y2="0">
+      <stop offset="0" stop-color="#e3262b" stop-opacity="0"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffc629"/>
+    </linearGradient>
+    <symbol id="logo" viewBox="0 36 870 290">
+      <g fill="none" stroke="url(#estela)" stroke-linecap="round">
+        <path d="M10 282 L470 282" stroke-width="12"/>
+        <path d="M40 306 L470 306" stroke-width="12"/>
+      </g>
+      <text x="196" y="112" font-family="Exo 2" font-style="italic" font-weight="800" font-size="62" letter-spacing="6" fill="#f2efe8" stroke="#e3262b" stroke-width="3" paint-order="stroke">BACK TO THE</text>
+      <text x="120" y="262" font-family="Kanit" font-style="italic" font-weight="900" font-size="172" letter-spacing="2" fill="url(#fuego)" stroke="#150806" stroke-width="12" stroke-linejoin="round" paint-order="stroke">GUITARS</text>
+      <text x="120" y="262" font-family="Kanit" font-style="italic" font-weight="900" font-size="172" letter-spacing="2" fill="none" stroke="#fff3b0" stroke-width="1.5" opacity=".6">GUITARS</text>
+    </symbol>
+  </defs>
+</svg>
+
 <header class="header">
   <div class="wrap">
-    <a class="brand" href="index.html">
-      <img src="logo.svg" alt="">
-      <span class="brand-name">GORDIS <span>GUITARS</span></span>
+    <a class="brand" href="index.html" aria-label="Back To The Guitars, inicio">
+      <svg class="brand-logo" aria-hidden="true"><use href="#logo"/></svg>
     </a>
     <nav class="nav">
       <a href="index.html#servicios">Servicios</a>
@@ -70,8 +89,8 @@
 
 <footer class="footer">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="logo.svg" alt=""><span class="brand-name">GORDIS <span>GUITARS</span></span></a>
-    <span>© <span data-anio></span> Gordis Guitars · <span data-zona></span></span>
+    <a class="brand" href="index.html" aria-label="Back To The Guitars, inicio"><svg class="brand-logo" aria-hidden="true"><use href="#logo"/></svg></a>
+    <span>© <span data-anio></span> Back To The Guitars · <span data-zona></span></span>
   </div>
 </footer>
 

@@ -1,0 +1,9 @@
+{
+  "name": "back-to-the-guitars",
+  "private": true,
+  "type": "module",
+  "description": "Web de Back To The Guitars. Netlify usa este archivo para instalar lo que necesita el panel.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
