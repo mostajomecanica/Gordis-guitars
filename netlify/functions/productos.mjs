@@ -3,7 +3,7 @@
 import { getStore } from "@netlify/blobs";
 import { tokenOk, json } from "../lib/auth.mjs";
 
-const CATEGORIAS = ["Guitarras", "Bajos", "Amplificadores", "Pedales y efectos", "Accesorios", "Micrófonos", "Audio y estudio"];
+const CATEGORIAS = ["Guitarras", "Bajos", "Amplificadores", "Pedales y efectos", "Accesorios", "Micrófonos", "Audio y estudio", "Otros"];
 const ESTADOS = ["Nuevo", "Usado", "Vintage", "Outlet", "Consignación", "Discontinuado"];
 
 const texto = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
@@ -18,9 +18,10 @@ function limpiar(p) {
     id: texto(p.id, 40).replace(/[^A-Za-z0-9_-]/g, "") || ("p" + Date.now().toString(36)),
     nombre: texto(p.nombre, 150),
     marca: texto(p.marca, 60),
-    categoria: CATEGORIAS.includes(p.categoria) ? p.categoria : "Accesorios",
+    categoria: CATEGORIAS.includes(p.categoria) ? p.categoria : "Otros",
     estado: ESTADOS.includes(p.estado) ? p.estado : "Usado",
     precio: Number.isFinite(precio) && precio >= 0 ? precio : null,
+    moneda: p.moneda === "USD" ? "USD" : "ARS",   // moneda en la que Lucas publicó el precio
     stock,
     descripcion: texto(p.descripcion, 600),
     foto
