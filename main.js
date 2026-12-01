@@ -14,11 +14,47 @@
     return m ? "+54 9 " + m[1] + " " + m[2] + "-" + m[3] : "+" + n;
   }
 
-  // Precio en formato argentino: $ 1.234.567
-  window.formatoPrecio = function (n) {
+  // Precio en formato argentino: $ 1.234.567  /  US$ 1.200
+  window.formatoPrecio = function (n, moneda) {
     if (n === null || n === undefined) return "Consultar";
-    return "$ " + Number(n).toLocaleString("es-AR");
+    return (moneda === "USD" ? "US$ " : "$ ") + Number(n).toLocaleString("es-AR");
   };
+
+  // ---------- Pesos / dólares ----------
+  // Lucas carga en el panel el valor del dólar y cómo se ven los precios al entrar:
+  //   "original" = cada producto en la moneda en que lo publicó, "ARS" = todo en pesos, "USD" = todo en dólares.
+  // La persona que mira la tienda puede cambiarlo con los botones Pesos / Dólares.
+  var MON = { dolar: null, porDefecto: "original" };
+  window.cargarConfigTienda = function () {
+    if (window.__config) return window.__config;
+    window.__config = fetch("/api/config", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (c) {
+        MON.dolar = c && Number(c.dolar) > 0 ? Number(c.dolar) : null;
+        MON.porDefecto = c && (c.mostrar === "ARS" || c.mostrar === "USD") ? c.mostrar : "original";
+        return MON;
+      });
+    return window.__config;
+  };
+  window.monedaVista = function () {
+    if (!MON.dolar) return "original";
+    var elegida = null;
+    try { elegida = sessionStorage.getItem("bttg-moneda"); } catch (e) {}
+    return elegida === "ARS" || elegida === "USD" || elegida === "original" ? elegida : MON.porDefecto;
+  };
+  window.elegirMoneda = function (m) { try { sessionStorage.setItem("bttg-moneda", m); } catch (e) {} };
+  window.hayDolar = function () { return !!MON.dolar; };
+  window.valorDolar = function () { return MON.dolar; };
+  // Devuelve { monto, moneda, convertido } según cómo se esté mirando la tienda
+  window.precioVista = function (p) {
+    var origen = p.moneda === "USD" ? "USD" : "ARS";
+    var modo = monedaVista();
+    if (p.precio == null || modo === "original" || modo === origen || !MON.dolar) return { monto: p.precio, moneda: origen, convertido: false };
+    var monto = modo === "ARS" ? Math.round(p.precio * MON.dolar / 100) * 100 : Math.round(p.precio / MON.dolar);
+    return { monto: monto, moneda: modo, convertido: true };
+  };
+  window.precioTexto = function (p) { var v = precioVista(p); return formatoPrecio(v.monto, v.moneda); };
 
   // Dibujos para productos sin foto, según la categoría
   var DIBUJOS = {
@@ -28,6 +64,7 @@
     "Pedales y efectos": '<rect x="34" y="18" width="64" height="88" rx="8"/><circle cx="50" cy="34" r="6"/><circle cx="82" cy="34" r="6"/><rect x="46" y="62" width="40" height="32" rx="4"/>',
     "Micrófonos": '<rect x="50" y="12" width="32" height="52" rx="16"/><path d="M40 52c0 15 12 26 26 26s26-11 26-26M66 78v22M50 104h32"/>',
     "Accesorios": '<path d="M66 18c20 0 34 6 34 20 0 22-20 52-34 68-14-16-34-46-34-68 0-14 14-20 34-20z"/>',
+    "Otros": '<circle cx="66" cy="60" r="38"/><circle cx="66" cy="60" r="10"/>',
     "Audio y estudio": '<rect x="16" y="26" width="100" height="70" rx="6"/><path d="M34 40v42M54 40v42M74 40v42M94 40v42"/><rect x="29" y="52" width="10" height="8" rx="2"/><rect x="49" y="66" width="10" height="8" rx="2"/><rect x="69" y="46" width="10" height="8" rx="2"/><rect x="89" y="60" width="10" height="8" rx="2"/>'
   };
   window.dibujoProducto = function (cat) {
@@ -57,10 +94,13 @@
     var boton = conBoton
       ? '<button class="btn-add" data-add="' + esc(i) + '" aria-label="Agregar al carrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>'
       : '<a class="btn-add" href="tienda.html" aria-label="Ver en la tienda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
+    var v = precioVista(p);
+    var original = v.convertido ? '<small class="prod-orig">Publicado en ' + formatoPrecio(p.precio, p.moneda) + "</small>" : "";
+    var desc = p.descripcion ? '<p class="prod-desc">' + esc(p.descripcion) + "</p>" : "";
     return '<article class="prod">' +
       '<div class="prod-img">' + img + '<span class="prod-tag ' + esc((p.estado || "").toLowerCase()) + '">' + esc(p.estado || "") + "</span></div>" +
-      '<div class="prod-body"><span class="prod-marca">' + esc(p.marca) + '</span><h3 class="prod-nombre">' + esc(p.nombre) + "</h3>" +
-      '<div class="prod-pie"><div class="prod-precio">' + formatoPrecio(p.precio) + "<small>" + (p.stock > 1 ? p.stock + " disponibles" : "Última unidad") + "</small></div>" + boton + "</div></div></article>";
+      '<div class="prod-body"><span class="prod-marca">' + esc(p.marca || "") + '</span><h3 class="prod-nombre">' + esc(p.nombre) + "</h3>" + desc +
+      '<div class="prod-pie"><div class="prod-precio">' + formatoPrecio(v.monto, v.moneda) + original + "<small>" + (p.stock > 1 ? p.stock + " disponibles" : "Última unidad") + "</small></div>" + boton + "</div></div></article>";
   };
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -94,7 +134,8 @@
     // Productos destacados en la portada
     var dest = document.querySelector("[data-destacados]");
     if (dest) {
-      cargarProductos().then(function (L) {
+      Promise.all([cargarProductos(), cargarConfigTienda()]).then(function (r) {
+        var L = r[0];
         var orden = ["Guitarras", "Amplificadores", "Pedales y efectos", "Bajos"];
         var pos = function (p) { var i = orden.indexOf(p.categoria); return i < 0 ? 99 : i; };
         var elegidos = L.filter(function (p) { return p.foto; })

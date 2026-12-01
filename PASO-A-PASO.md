@@ -91,6 +91,14 @@ Netlify publica solo en 1 o 2 minutos. Para ver cómo va: en Netlify, entrá a *
 - **Cambiar precio, foto o datos:** toca **"Editar"** en el producto.
 - **Vendió algo:** lo edita y pone **stock 0**. Queda guardado, pero no se muestra en la tienda. Si lo quiere borrar del todo, toca **"Borrar este producto"**.
 - **Precio a consultar:** tilda la opción y en la tienda dice "Consultar".
+- **Pesos o dólares:** cada producto se carga con su moneda (selector **Moneda**, al lado del precio).
+- **Dólar del día:** con el botón **"Dólar"** carga cuántos pesos vale 1 dólar y elige cómo se ven los precios al entrar a la tienda:
+  - cada producto en su moneda,
+  - todo en pesos,
+  - o todo en dólares.
+
+  Mientras no cargue el dólar, la tienda no muestra los botones Pesos / Dólares.
+- **Entrar al panel desde la web:** arriba a la derecha está **"Ingresar"**.
 
 > Tip para Lucas: que guarde el panel en la pantalla de inicio del celular. En Chrome es **⋮ → Agregar a la pantalla principal**, y queda como una app.
 
